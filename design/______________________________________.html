@@ -1,0 +1,2223 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>كل جول — كتاب الاقتصاد الجزئي التفاعلي ثلاثي الأبعاد</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --paper-bg: #FAF6EE;
+      --paper-edge: #E9E0CE;
+      --ink: #1A1917;
+      --ink-muted: #5A554C;
+      --accent-ochre: #C88A2B;
+      --accent-cobalt: #2B5B8C;
+      --accent-vermilion: #B8422E;
+      --accent-sage: #2E6F56;
+      --hud-bg: rgba(24, 23, 21, 0.90);
+      --hud-text: #FAF6EE;
+      --hud-border: rgba(255, 255, 255, 0.16);
+    }
+
+    body.high-contrast {
+      --paper-bg: #FFFFFF;
+      --paper-edge: #CCCCCC;
+      --ink: #000000;
+      --ink-muted: #1F1F1F;
+      --accent-ochre: #9A5B00;
+      --accent-cobalt: #003E7E;
+      --accent-vermilion: #A00000;
+      --accent-sage: #005A36;
+      --hud-bg: #000000;
+      --hud-text: #FFFFFF;
+      --hud-border: #FFFFFF;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #CFC5B4;
+      font-family: 'Amiri', 'Cairo', Georgia, serif;
+      color: var(--ink);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #viewport {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      touch-action: none;
+      direction: ltr;
+    }
+
+    #webgl-layer, #css3d-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      direction: ltr;
+    }
+
+    #css3d-layer {
+      pointer-events: none;
+    }
+
+    /* Left Book Page (rendered in 3D space via CSS3DRenderer) */
+    .book-page-dom {
+      width: 720px;
+      height: 948px;
+      background: var(--paper-bg);
+      color: var(--ink);
+      padding: 36px 46px 34px 44px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      pointer-events: auto;
+      position: relative;
+      direction: rtl;
+      text-align: right;
+      box-shadow: inset -18px 0 32px rgba(60, 42, 18, 0.08);
+      border-right: 1px solid rgba(26, 25, 23, 0.12);
+      backface-visibility: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .book-page-dom::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(26, 25, 23, 0.03) 1px, transparent 0);
+      background-size: 14px 14px;
+      pointer-events: none;
+    }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 1.5px solid var(--ink);
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+    }
+
+    .chapter-tag {
+      font-family: 'Cairo', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .french-sub {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--accent-cobalt);
+      font-weight: 600;
+      direction: ltr;
+    }
+
+    .lesson-title {
+      font-family: 'Amiri', serif;
+      font-size: 31px;
+      line-height: 1.2;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--ink);
+    }
+
+    .core-concept {
+      font-size: 17.5px;
+      line-height: 1.55;
+      color: var(--ink);
+      margin-bottom: 12px;
+    }
+
+    .formula-box {
+      background: rgba(200, 138, 43, 0.09);
+      border: 1.5px solid var(--ink);
+      border-right: 5px solid var(--accent-ochre);
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--ink);
+      direction: ltr;
+      text-align: left;
+      box-shadow: -3px 3px 0 rgba(26, 25, 23, 0.12);
+    }
+
+    .formula-label {
+      display: block;
+      font-family: 'Cairo', sans-serif;
+      font-size: 11px;
+      color: var(--accent-ochre);
+      font-weight: 700;
+      margin-bottom: 3px;
+      direction: rtl;
+      text-align: right;
+    }
+
+    .vocab-section {
+      margin-bottom: 12px;
+    }
+
+    .section-kicker {
+      font-family: 'Cairo', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-kicker::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: rgba(26, 25, 23, 0.2);
+    }
+
+    .vocab-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 14px;
+    }
+
+    .vocab-item {
+      font-size: 14.5px;
+      line-height: 1.38;
+    }
+
+    .vocab-item strong {
+      color: var(--accent-cobalt);
+      font-weight: 700;
+    }
+
+    /* Interactive Predict Quiz */
+    .predict-box {
+      border: 1.5px dashed rgba(26, 25, 23, 0.45);
+      background: rgba(255, 255, 255, 0.48);
+      padding: 10px 14px;
+      margin-bottom: 10px;
+      border-radius: 4px;
+    }
+
+    .predict-q {
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.4;
+      margin-bottom: 8px;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .quiz-option {
+      text-align: right;
+      font-family: 'Cairo', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 12px;
+      background: var(--paper-bg);
+      border: 1.2px solid rgba(26, 25, 23, 0.35);
+      border-radius: 4px;
+      cursor: pointer;
+      color: var(--ink);
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .quiz-option:hover {
+      background: #F0E8D6;
+      border-color: var(--ink);
+    }
+
+    .quiz-option.selected-correct {
+      background: rgba(46, 111, 86, 0.16);
+      border-color: var(--accent-sage);
+    }
+
+    .quiz-option.selected-wrong {
+      background: rgba(184, 66, 46, 0.14);
+      border-color: var(--accent-vermilion);
+    }
+
+    /* Bottom Row: Lift-the-Flap + Completion Stamp */
+    .bottom-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-top: auto;
+    }
+
+    .flap-wrapper {
+      flex: 1;
+      perspective: 900px;
+      position: relative;
+      height: 116px;
+    }
+
+    .flap-underneath {
+      position: absolute;
+      inset: 0;
+      background: #EFE7D4;
+      border: 1.5px solid var(--ink);
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      font-size: 14.5px;
+      line-height: 1.42;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+
+    .flap-underneath .why-badge {
+      font-family: 'Cairo', sans-serif;
+      font-size: 11px;
+      color: var(--accent-sage);
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .flap-cover {
+      position: absolute;
+      inset: 0;
+      background: #E7DEC9;
+      border: 1.5px solid var(--ink);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transform-origin: top center;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s;
+      box-shadow: 0 4px 10px rgba(26, 25, 23, 0.15);
+      backface-visibility: hidden;
+    }
+
+    .flap-cover.locked {
+      cursor: not-allowed;
+      opacity: 0.88;
+      background: #E2D9C4;
+    }
+
+    .flap-cover.open {
+      transform: rotateX(162deg);
+      box-shadow: 0 -6px 14px rgba(26, 25, 23, 0.18);
+      pointer-events: none;
+    }
+
+    body.reduced-motion .flap-cover {
+      transition: none;
+    }
+
+    .flap-title {
+      font-family: 'Amiri', serif;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .flap-sub {
+      font-family: 'Cairo', sans-serif;
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .flap-tab {
+      font-family: 'Cairo', sans-serif;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border: 1px solid var(--ink);
+      background: var(--paper-bg);
+    }
+
+    /* Completion Stamp */
+    .stamp-slot {
+      width: 112px;
+      height: 112px;
+      border: 2px dashed rgba(26, 25, 23, 0.32);
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .stamp-hint {
+      font-family: 'Cairo', sans-serif;
+      font-size: 10.5px;
+      line-height: 1.35;
+      color: var(--ink-muted);
+      padding: 0 8px;
+    }
+
+    .stamp-ink {
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      border: 3.5px solid var(--accent-vermilion);
+      background: rgba(184, 66, 46, 0.08);
+      color: var(--accent-vermilion);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Cairo', sans-serif;
+      font-weight: 700;
+      transform: scale(1.6) rotate(-14deg);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s;
+    }
+
+    .stamp-ink.stamped {
+      transform: scale(1) rotate(-12deg);
+      opacity: 0.94;
+    }
+
+    .stamp-ink span:first-child {
+      font-size: 13px;
+    }
+
+    .stamp-ink span:last-child {
+      font-size: 10px;
+      margin-top: 2px;
+      border-top: 1px solid var(--accent-vermilion);
+      padding-top: 2px;
+    }
+
+    /* Floating Top Helper & Caption */
+    #top-status {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .interactive-pill {
+      background: rgba(250, 246, 238, 0.92);
+      color: var(--ink);
+      border: 1px solid rgba(26, 25, 23, 0.18);
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.12);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .dot-pulse {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-ochre);
+    }
+
+    #demo-caption {
+      background: var(--hud-bg);
+      color: var(--hud-text);
+      padding: 10px 20px;
+      border-radius: 12px;
+      max-width: 560px;
+      text-align: center;
+      font-family: 'Cairo', sans-serif;
+      font-size: 13.5px;
+      line-height: 1.5;
+      border: 1px solid var(--hud-border);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: opacity 0.25s, transform 0.25s;
+    }
+
+    #demo-caption.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Floating Bottom HUD */
+    #bottom-hud {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 40;
+      background: var(--hud-bg);
+      color: var(--hud-text);
+      border: 1px solid var(--hud-border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.28);
+      backdrop-filter: blur(12px);
+      max-width: calc(100vw - 24px);
+    }
+
+    .hud-btn {
+      background: transparent;
+      border: none;
+      color: var(--hud-text);
+      height: 34px;
+      min-width: 34px;
+      padding: 0 11px;
+      border-radius: 999px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s;
+      white-space: nowrap;
+    }
+
+    .hud-btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .hud-btn:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+
+    .hud-btn.active {
+      background: var(--accent-ochre);
+      color: #181715;
+    }
+
+    .hud-divider {
+      width: 1px;
+      height: 20px;
+      background: var(--hud-border);
+      margin: 0 3px;
+    }
+
+    .hud-title {
+      font-family: 'Cairo', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 0 10px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 240px;
+    }
+
+    /* Table of Contents Drawer */
+    #toc-drawer {
+      position: fixed;
+      bottom: 74px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      z-index: 39;
+      width: min(460px, calc(100vw - 28px));
+      background: var(--hud-bg);
+      color: var(--hud-text);
+      border: 1px solid var(--hud-border);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(14px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+
+    #toc-drawer.open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toc-header {
+      font-family: 'Cairo', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      color: rgba(250, 246, 238, 0.7);
+      margin-bottom: 10px;
+      padding: 0 6px;
+    }
+
+    .toc-item {
+      width: 100%;
+      text-align: right;
+      background: transparent;
+      border: none;
+      color: var(--hud-text);
+      padding: 9px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 13.5px;
+    }
+
+    .toc-item:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .toc-item.current {
+      background: rgba(200, 138, 43, 0.22);
+      color: #FFD58A;
+    }
+
+    .toc-badge {
+      font-family: 'Cairo', sans-serif;
+      font-size: 11px;
+      opacity: 0.8;
+    }
+
+    @media (max-width: 768px) {
+      .hud-title { display: none; }
+      .hud-btn { padding: 0 7px; font-size: 11.5px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="viewport">
+    <div id="webgl-layer"></div>
+    <div id="css3d-layer"></div>
+  </div>
+
+  <div id="top-status">
+    <div class="interactive-pill" id="interaction-pill">
+      <span class="dot-pulse"></span>
+      <span id="pill-text">انقر على المجسمات ثلاثية الأبعاد · اسحب للتدوير · عجلة الفأرة للتكبير</span>
+    </div>
+    <div id="demo-caption"></div>
+  </div>
+
+  <div id="toc-drawer" role="dialog" aria-label="فهرس الدروس">
+    <div class="toc-header">الفصل الرابع · المرونات وأنواع السلع</div>
+    <div id="toc-list"></div>
+  </div>
+
+  <nav id="bottom-hud" aria-label="أدوات التحكم في الكتاب">
+    <button class="hud-btn" id="btn-toc" title="فهرس الدروس">≡</button>
+    <div class="hud-divider"></div>
+    <button class="hud-btn" id="btn-prev" title="الدرس السابق">&gt;</button>
+    <span class="hud-title" id="hud-lesson-title">١/٦ · أنواع السلع</span>
+    <button class="hud-btn" id="btn-next" title="الدرس التالي">&lt;</button>
+    <div class="hud-divider"></div>
+    <button class="hud-btn" id="btn-play" title="تشغيل العرض التوضيحي">▶ عرض</button>
+    <button class="hud-btn" id="btn-reset" title="إعادة ضبط الزاوية">إعادة الضبط</button>
+    <div class="hud-divider"></div>
+    <button class="hud-btn active" id="btn-sound" title="تبديل الصوت">🔊</button>
+    <button class="hud-btn" id="btn-contrast" title="تباين عالٍ">◐</button>
+    <button class="hud-btn" id="btn-motion" title="تقليل الحركة">الحركة</button>
+  </nav>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { CSS3DRenderer, CSS3DObject } from 'three/addons/renderers/CSS3DRenderer.js';
+    import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+    import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+    import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+
+    // =========================================================================
+    // 1. مخطط الدروس باللغة العربية (مستخرج من ملف: الفصل الرابع المرونات.pdf)
+    // =========================================================================
+    const LESSONS = [
+      {
+        id: 'types-of-goods',
+        number: 'الدرس ٠١ / ٠٦',
+        frenchTitle: 'Typologie d’Engel & Biens',
+        title: 'أنواع السلع وتصنيف إنجل',
+        shortTitle: '١/٦ · أنواع السلع وإنجل',
+        coreConcept:
+          'تلبي السلع الاقتصادية حاجات الفرد في ظل الندرة، ويختلف استهلاكها باختلاف الدخل. تنقسم السلع العادية إلى ضرورية (%ΔD < %ΔR) وكمالية (%ΔD > %ΔR)، بينما تنعكس الاستجابة في السلع الدنيا وسلع جيفن.',
+        formulaLabel: 'قاعدة تصنيف إنجل للدخل',
+        formula: 'ضرورية: %ΔD < %ΔR  |  كمالية: %ΔD > %ΔR  |  دنيا: %ΔD < 0',
+        vocab: [
+          { term: 'السلعة العادية', def: 'يزداد استهلاكها مع ارتفاع الدخل (eR > 0).' },
+          { term: 'السلعة الكمالية', def: 'نسبة زيادة الطلب أكبر من زيادة الدخل (+100% مقابل +50%).' },
+          { term: 'السلعة الدنيا', def: 'ينقص الطلب عليها بارتفاع الدخل (كاللحم المجمد).' },
+          { term: 'سلعة جيفن', def: 'سلعة ضرورية يرتفع طلبها استثنائياً عند ارتفاع سعرها.' }
+        ],
+        quiz: {
+          question: 'ارتفع دخل مستهلك من 1000 إلى 1500 (+50%)، فارتفع طلبه على السلعة Y من 10 إلى 20 وحدة (+100%). ما نوع السلعة Y؟',
+          options: [
+            { id: 'A', text: 'أ) سلعة ضرورية (%ΔD < %ΔR)' },
+            { id: 'B', text: 'ب) سلعة كمالية (%ΔD > %ΔR)' },
+            { id: 'C', text: 'ج) سلعة دنيا (%ΔD < 0)' }
+          ],
+          correct: 'B'
+        },
+        why: 'نسبة ازدياد الطلب (+100%) أكبر من نسبة ازدياد الدخل (+50%)؛ أي (%ΔD > %ΔR)، ولذلك تصنف السلعة Y كسلعة كمالية وفق تصنيف إنجل.',
+        interactiveIds: ['tower-necessity', 'tower-luxury', 'tower-giffen'],
+        printedLabels: {
+          header: 'الشكل ٣.٢ – ٤.٢ · استجابة الاستهلاك للدخل (إنجل)',
+          sub: 'انقر على كل وعاء ثلاثي الأبعاد لمحاكاة ارتفاع الدخل R₀ = 1000 ← R₁ = 1500',
+          footer: 'البيانات: ضرورية +25% · كمالية +100% · دنيا/جيفن -30%'
+        },
+        choreography: [
+          {
+            duration: 1.5,
+            camPos: [1.9, 2.9, 3.6],
+            target: [1.85, 0.7, 0.2],
+            caption: 'عند ارتفاع الدخل بنسبة +50%، ينمو الطلب على السلعة الضرورية بنسبة +25% فقط (من 10 إلى 12.5 وحدة).',
+            triggerId: 'tower-necessity'
+          },
+          {
+            duration: 1.6,
+            camPos: [2.2, 2.3, 2.6],
+            target: [1.95, 1.0, -0.3],
+            caption: 'أما السلعة الكمالية فيتضاعف الطلب عليها (+100%، من 10 إلى 20 وحدة)، متجاوزاً نسبة نمو الدخل.',
+            triggerId: 'tower-luxury'
+          },
+          {
+            duration: 1.6,
+            camPos: [3.2, 2.2, 2.2],
+            target: [2.6, 0.8, 0.1],
+            caption: 'بينما يتناقص الطلب على السلعة الدنيا (كاللحم المجمد) لأن المستهلك يفضل استبدالها بسلعة أرقى.',
+            triggerId: 'tower-giffen'
+          }
+        ]
+      },
+      {
+        id: 'inter-good-links',
+        number: 'الدرس ٠٢ / ٠٦',
+        frenchTitle: 'Les liens entre les biens',
+        title: 'العلاقات بين السلع: التبادل والتكامل',
+        shortTitle: '٢/٦ · العلاقات بين السلع',
+        coreConcept:
+          'لا توجد السلع بمعزل عن بعضها، فالتغير في سعر سلعة Y قد يؤثر مباشرة في الطلب على سلعة X. تكون السلع متبادلة إذا تنافست على نفس الحاجة، أو متكاملة إذا استُهلكت معاً، أو محايدة إذا انعدم التأثير.',
+        formulaLabel: 'قواعد الارتباط بين السلع',
+        formula: 'متبادلة: Py ↑ ⇒ Dx ↑   |   متكاملة: Py ↑ ⇒ Dx ↓   |   محايدة: Py ↑ ⇒ Dx = ثابت',
+        vocab: [
+          { term: 'السلع الاستبدالية', def: 'سلع بديلة (لحم الخروف ولحم البقر، سيارة الأجرة والحافلة).' },
+          { term: 'السلع المتكاملة', def: 'تُستخدم معاً (الهاتف النقال والشريحة، الشاي والسكر).' },
+          { term: 'السلع المحايدة', def: 'لا توجد علاقة بين سعر إحداهما والطلب على الأخرى.' },
+          { term: 'التكامل التام', def: 'تساوي نسبة زيادة الطلب على X و Y معاً.' }
+        ],
+        quiz: {
+          question: 'إذا ارتفعت أسعار سيارات الأجرة بشكل ملحوظ، فماذا يحدث لوتيرة استعمال الحافلات للنقل (مع ثبات سعر الحافلة)؟',
+          options: [
+            { id: 'A', text: 'أ) ينخفض الطلب على الحافلات' },
+            { id: 'B', text: 'ب) يزداد الطلب على الحافلات' },
+            { id: 'C', text: 'ج) لا يتأثر الطلب على الحافلات' }
+          ],
+          correct: 'B'
+        },
+        why: 'سيارات الأجرة والحافلات سلع استبدالية (Biens substituables)؛ فارتفاع سعر الأجرة يدفع المستهلكين نحو زيادة استعمال الحافلات.',
+        interactiveIds: ['rig-substitutes', 'rig-complements', 'rig-neutral'],
+        printedLabels: {
+          header: 'الشكل ٦.٢ · آليات الارتباط بين السلع',
+          sub: 'انقر على أي مجسم لاختبار أثر تغير السعر ΔPy على الطلب Dx',
+          footer: 'خروف/بقر (استبدالية) · هاتف/شريحة (متكاملة) · محايدة'
+        },
+        choreography: [
+          {
+            duration: 1.5,
+            camPos: [1.5, 2.7, 3.4],
+            target: [1.3, 0.7, -0.4],
+            caption: 'ميزان السلع الاستبدالية: ارتفاع سعر لحم الخروف (Py ↑) يميل بالطلب مباشرة نحو لحم البقر (Dx ↑).',
+            triggerId: 'rig-substitutes'
+          },
+          {
+            duration: 1.6,
+            camPos: [2.7, 2.3, 2.8],
+            target: [2.3, 0.7, 0.1],
+            caption: 'مكابس السلع المتكاملة: انخفاض سعر الشرائح يرفع الطلب على الهواتف النقالة معاً في نفس الاتجاه.',
+            triggerId: 'rig-complements'
+          },
+          {
+            duration: 1.5,
+            camPos: [2.2, 2.5, 3.8],
+            target: [1.9, 0.5, 1.1],
+            caption: 'القاعدة المحايدة: السلع المستقلة لا تتأثر بتغيرات أسعار السلع غير المرتبطة بها.',
+            triggerId: 'rig-neutral'
+          }
+        ]
+      },
+      {
+        id: 'price-elasticity',
+        number: 'الدرس ٠٣ / ٠٦',
+        frenchTitle: 'Élasticité prix de la demande',
+        title: 'مرونة الطلب السعرية وطرق قياسها',
+        shortTitle: '٣/٦ · مرونة الطلب السعرية',
+        coreConcept:
+          'تقيس مرونة الطلب السعرية (ep) درجة استجابة الكمية المطلوبة لتغير السعر بنسبة 1%. وبما أن المرونة النقطية تختلف حسب اتجاه الحركة، نستخدم المرونة القوسية (الوسطية) أو التحليلية بالمشتقة أو الهندسية.',
+        formulaLabel: 'معادلات المرونة النقطية والقوسية',
+        formula: 'ep = (ΔQ / ΔP) · (P₀ / Q₀)   |   القوسية: ep = (ΔQ / ΔP) · (P₁+P₂)/(Q₁+Q₂)',
+        vocab: [
+          { term: 'مرونة الطلب (ep)', def: 'نسبة تغير الكمية إلى تغير السعر (سالبة للسلع العادية).' },
+          { term: 'المرونة القوسية', def: 'تعتمد نقطة المنتصف لتساوي الاتجاهين ep(B→D) = ep(D→B) = -3.' },
+          { term: 'الطريقة التحليلية', def: 'حساب المرونة عند نقطة واحدة باستعمال المشتقة dQ/dP.' },
+          { term: 'الطريقة الهندسية', def: 'نسبة القطع المستقيمة NB / ON بالإسقاط على المحورين.' }
+        ],
+        quiz: {
+          question: 'عند الانتقال من B (P=7, Q=1000) إلى D (P=5, Q=3000) تكون ep = -7، ومن D إلى B تكون -1.67. كيف نحصل على قيمة موحدة؟',
+          options: [
+            { id: 'A', text: 'أ) استخدام صيغة المنتصف (المرونة القوسية)' },
+            { id: 'B', text: 'ب) حذف الإشارة السالبة' },
+            { id: 'C', text: 'ج) ضرب السعر الابتدائي في الكمية' }
+          ],
+          correct: 'A'
+        },
+        why: 'أخذ متوسط السعر والكمية (PB+PD)/(QB+QD) في الصيغة القوسية يعطي قيمة متماثلة في الاتجاهين تساوي ep = -3.',
+        interactiveIds: ['curve-arc', 'curve-tangent', 'curve-point'],
+        printedLabels: {
+          header: 'الشكل ٧.٢ – ١٠.٢ · منحنى الطلب والإسقاط الهندسي',
+          sub: 'انقر على الجسر القوسي، المثلث الهندسي، أو نقطة المشتقة D',
+          footer: 'الجدول ١.٢ و ٢.٢: Qdx = 12 - 2Px · المرونة القوسية ep = -3'
+        },
+        choreography: [
+          {
+            duration: 1.5,
+            camPos: [1.6, 2.9, 3.5],
+            target: [1.85, 0.9, 0.0],
+            caption: 'النقطتان B و D على منحنى الطلب الخطي: الجسر القوسي يوحّد المرونة بينهما عند القيمة -3.',
+            triggerId: 'curve-arc'
+          },
+          {
+            duration: 1.6,
+            camPos: [2.8, 2.0, 2.7],
+            target: [1.9, 0.8, 0.2],
+            caption: 'الطريقة الهندسية تسقط النقطة C على المحورين لحساب المرونة كنسبة الطول NB / ON.',
+            triggerId: 'curve-tangent'
+          },
+          {
+            duration: 1.5,
+            camPos: [1.2, 2.4, 3.0],
+            target: [1.8, 0.9, 0.0],
+            caption: 'عند النقطة D (P=3, Q=6) في الدالة Q = 12 - 2P، تعطي المشتقة مرونة أحادية ep = -1.',
+            triggerId: 'curve-point'
+          }
+        ]
+      },
+      {
+        id: 'regimes-expenditure',
+        number: 'الدرس ٠٤ / ٠٦',
+        frenchTitle: 'Les 5 cas & Dépense Totale',
+        title: 'حالات المرونة الخمس والإنفاق الكلي',
+        shortTitle: '٤/٦ · الحالات والإنفاق',
+        coreConcept:
+          'تتدرج مرونة الطلب على المنحنى المستقيم من -∞ (تام المرونة) إلى 0 (عديم المرونة)، مروراً بالمرونة الأحادية (-1). ويبلغ الإنفاق الكلي (Dep = P × Q) ذروته القصوى بالضبط عند نقطة المرونة الأحادية.',
+        formulaLabel: 'الإنفاق الكلي وشرط الذروة',
+        formula: 'Dep = P · Q   |   ذروة الإنفاق = 1,600 u.m. عند النقطة F (P=4, Q=400, ep=-1)',
+        vocab: [
+          { term: 'تام المرونة (∞-)', def: 'منحنى أفقي؛ أي زيادة في السعر تعدم الطلب.' },
+          { term: 'طلب مرن (ep < -1)', def: 'انخفاض السعر يؤدي إلى زيادة الإنفاق الكلي.' },
+          { term: 'متكافئ المرونة (-1)', def: 'تتساوى نسبة تغير السعر والكمية ويبلغ الإنفاق ذروته.' },
+          { term: 'غير مرن (-1 < ep < 0)', def: 'انخفاض السعر يؤدي إلى انخفاض الإنفاق الكلي.' }
+        ],
+        quiz: {
+          question: 'عند P=4 و Q=400 تكون المرونة أحادية (ep = -1) والإنفاق الكلي 1600. إذا انخفض السعر إلى P=3 (Q=500)، ماذا يحدث للإنفاق؟',
+          options: [
+            { id: 'A', text: 'أ) يرتفع فوق 1600' },
+            { id: 'B', text: 'ب) ينخفض إلى 1500' },
+            { id: 'C', text: 'ج) يبقى ثابتاً عند 1600' }
+          ],
+          correct: 'B'
+        },
+        why: 'بعد تجاوز نقطة التكافؤ ep = -1 يدخل الطلب المنطقة غير المرنة، فتكون زيادة الكمية أضعف من انخفاض السعر، فينخفض الإنفاق إلى 3 × 500 = 1500.',
+        interactiveIds: ['regime-dial', 'expenditure-arch', 'peak-bead'],
+        printedLabels: {
+          header: 'الشكل ١٢.٢ و ١٤.٢ · حالات المرونة الخمس والإنفاق الكلي',
+          sub: 'انقر على قرص الميلان أو قوس الإنفاق الكلي ونقطة الذروة F',
+          footer: 'الجدول ٦.٢: يبلغ إنفاق اللحم المجمد ذروته عند F (4 × 400 = 1600)'
+        },
+        choreography: [
+          {
+            duration: 1.5,
+            camPos: [1.5, 2.8, 3.5],
+            target: [1.6, 0.8, -0.3],
+            caption: 'قرص الميلان يستعرض الحالات الخمس: من عديم المرونة العمودي (0) إلى تام المرونة الأفقي (-∞).',
+            triggerId: 'regime-dial'
+          },
+          {
+            duration: 1.6,
+            camPos: [2.7, 2.2, 2.9],
+            target: [2.1, 0.9, 0.4],
+            caption: 'قوس الإنفاق الكلي يرتفع مع انخفاض السعر في المنطقة المرنة حتى يصل إلى القمة.',
+            triggerId: 'expenditure-arch'
+          },
+          {
+            duration: 1.5,
+            camPos: [1.9, 2.1, 2.5],
+            target: [2.0, 1.1, 0.2],
+            caption: 'عند القمة F (ep = -1) يسجل الإنفاق أعلى قيمة (1600 وحدة نقدية) قبل أن يبدأ بالتناقص.',
+            triggerId: 'peak-bead'
+          }
+        ]
+      },
+      {
+        id: 'income-cross-elasticity',
+        number: 'الدرس ٠٥ / ٠٦',
+        frenchTitle: 'Élasticité revenu & croisée',
+        title: 'مرونة الدخل (eR) والمرونة التقاطعية (exy)',
+        shortTitle: '٥/٦ · الدخل والتقاطعية',
+        coreConcept:
+          'توضح مرونة الدخل (eR) كيف تتغير طبيعة السلعة الواحدة ديناميكياً من كمالية إلى ضرورية ثم دنيا مع تزايد الدخل. أما المرونة التقاطعية (exy) فتحدد قوة التبادل (+) أو التكامل (-) بين سلعتين.',
+        formulaLabel: 'معاملات مرونة الدخل والمرونة التقاطعية',
+        formula: 'eR = (ΔQ / ΔR) · (R₀ / Q₀)   |   exy = (ΔQx / ΔPy) · (Py₀ / Qx₀)',
+        vocab: [
+          { term: 'مرونة الدخل الديناميكية', def: 'القمصان القطنية تتحول من eR=2 إلى 0.8 ثم -0.3.' },
+          { term: 'exy > 0 (استبدال)', def: 'الشاي والقهوة: معامل التقاطع يساوي +0.5.' },
+          { term: 'exy < 0 (تكامل)', def: 'الشاي والسكر: معامل التقاطع يساوي -0.125.' },
+          { term: 'عدم التماثل', def: 'بشكل عام، قيمة exy تختلف عن eyx.' }
+        ],
+        quiz: {
+          question: 'ارتفاع سعر القهوة رفع طلب الشاي (exy = +0.5)، بينما ارتفاع سعر السكر خفض طلب الشاي (exz = -0.125). أي ثنائي متكامل؟',
+          options: [
+            { id: 'A', text: 'أ) الشاي والقهوة' },
+            { id: 'B', text: 'ب) الشاي والسكر' },
+            { id: 'C', text: 'ج) كلا الثنائيين' }
+          ],
+          correct: 'B'
+        },
+        why: 'الإشارة السالبة لمعامل المرونة التقاطعية (exz = -0.125 < 0) تثبت أن الشاي والسكر سلعتان متكاملتان، بينما الشاي والقهوة (+0.5) متبادلتان.',
+        interactiveIds: ['income-staircase', 'pipe-coffee', 'pipe-sugar'],
+        printedLabels: {
+          header: 'الجدول ٤.٢ و ٧.٢ · مرونة الدخل والمرونة التقاطعية',
+          sub: 'انقر على مدرج الدخل أو صمامي القهوة والسكر لملاحظة التدفق',
+          footer: 'القمصان (8k←32k) · شاي/قهوة (+0.5) · شاي/سكر (-0.125)'
+        },
+        choreography: [
+          {
+            duration: 1.5,
+            camPos: [1.3, 2.7, 3.3],
+            target: [1.4, 0.8, -0.2],
+            caption: 'مدرج القمصان القطنية: تبدأ كمالية (eR=2) ثم ضرورية (eR=0.8) وتصبح دنيا عند الدخل المرتفع (eR=-0.3).',
+            triggerId: 'income-staircase'
+          },
+          {
+            duration: 1.6,
+            camPos: [2.8, 2.3, 2.8],
+            target: [2.3, 0.7, 0.3],
+            caption: 'صمام القهوة: ارتفاع سعر القهوة يدفع المستهلكين نحو الشاي بتدفق موجب (+0.5).',
+            triggerId: 'pipe-coffee'
+          },
+          {
+            duration: 1.5,
+            camPos: [2.3, 2.1, 3.4],
+            target: [2.1, 0.6, 0.5],
+            caption: 'صمام السكر: ارتفاع سعر السكر يقلص الطلب على الشاي (-0.125) لارتباطهما التكاملي.',
+            triggerId: 'pipe-sugar'
+          }
+        ]
+      },
+      {
+        id: 'supply-elasticity',
+        number: 'الدرس ٠٦ / ٠٦',
+        frenchTitle: 'Élasticité prix de l’offre',
+        title: 'مرونة العرض السعرية (es)',
+        shortTitle: '٦/٦ · مرونة العرض',
+        coreConcept:
+          'تقيس مرونة العرض السعرية (es) سرعة استجابة المنتجين لتوسيع الكمية المعروضة عند ارتفاع السعر. تكون إشارتها موجبة عادة (es > 0)، وتُقرأ مباشرة من تقاطع منحنى العرض مع المحورين.',
+        formulaLabel: 'مرونة العرض وقاعدة التقاطع مع المحورين',
+        formula: 'es = (ΔQs / ΔP) · (P₀ / Q₀)   |   يمر من المبدأ (0,0) ⇒ es = 1 (45°)',
+        vocab: [
+          { term: 'عرض غير مرن (0 < es < 1)', def: 'يقطع منحنى العرض محور الكميات الأفقي Qs.' },
+          { term: 'متكافئ المرونة (es = 1)', def: 'يمر المستقيم مباشرة بنقطة المبدأ (0,0).' },
+          { term: 'عرض مرن (es > 1)', def: 'يقطع محور الأسعار العمودي P (مثال: es = 1.67).' },
+          { term: 'عديم المرونة (es = 0)', def: 'مستقيم عمودي؛ الإنتاج ثابت مهما تغير السعر.' }
+        ],
+        quiz: {
+          question: 'ينطلق منحنى العرض المستقيم Qs من محور الأسعار العمودي عند النقطة P = 2 (فوق المبدأ). ما حالة مرونة العرض هنا؟',
+          options: [
+            { id: 'A', text: 'أ) عرض غير مرن (0 < es < 1)' },
+            { id: 'B', text: 'ب) عرض متكافئ المرونة (es = 1)' },
+            { id: 'C', text: 'ج) عرض مرن (es > 1)' }
+          ],
+          correct: 'C'
+        },
+        why: 'كل منحنى عرض مستقيم يقطع محور الأسعار العمودي P تكون نسبة تغير الكمية المعروضة فيه أكبر من نسبة تغير السعر، أي عرض مرن (es = 1.67 عند B).',
+        interactiveIds: ['supply-ramp', 'supply-origin', 'supply-crates'],
+        printedLabels: {
+          header: 'الشكل ١٦.٢ – ١٧.٢ · قاعدة تقاطع العرض السعري',
+          sub: 'انقر على منحدر العرض، منارة المبدأ، أو صناديق الإنتاج',
+          footer: 'الجدول ٩.٢: النقطة B (P=5, Q=6000) · هندسياً es = GJ/OJ = 1.67'
+        },
+        choreography: [
+          {
+            duration: 1.5,
+            camPos: [1.5, 2.8, 3.4],
+            target: [1.8, 0.8, 0.0],
+            caption: 'منحدر العرض: انطلاق المنحنى من محور الأسعار عند P=2 يضمن مرونة عرض أكبر من الواحد (es > 1).',
+            triggerId: 'supply-ramp'
+          },
+          {
+            duration: 1.6,
+            camPos: [2.7, 2.1, 2.8],
+            target: [1.7, 0.7, 0.3],
+            caption: 'قارن مع منارة المبدأ (45°): أي مستقيم يمر بنقطة الأصل (0,0) تكون مرونته مساوية للواحد تماماً.',
+            triggerId: 'supply-origin'
+          },
+          {
+            duration: 1.5,
+            camPos: [2.2, 2.3, 3.1],
+            target: [2.2, 0.8, 0.2],
+            caption: 'عند النقطة B (P=5, Q=6000)، زيادة السعر 10% ترفع الإنتاج 16.7% (es = 1.67).',
+            triggerId: 'supply-crates'
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 2. AUDIO SYNTHESIZER (Tactile paper flip, click, stamp, chime)
+    // =========================================================================
+    class TactileAudio {
+      constructor() {
+        this.enabled = true;
+        this.ctx = null;
+      }
+      init() {
+        if (!this.ctx && (window.AudioContext || window.webkitAudioContext)) {
+          this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+      playClick(freq = 520) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(freq * 0.6, this.ctx.currentTime + 0.06);
+        gain.gain.setValueAtTime(0.08, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.07);
+        osc.connect(gain).connect(this.ctx.destination);
+        osc.start();
+        osc.stop(this.ctx.currentTime + 0.08);
+      }
+      playPageFlip() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const bufferSize = this.ctx.sampleRate * 0.28;
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.sin((i / bufferSize) * Math.PI);
+        }
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(900, this.ctx.currentTime);
+        filter.frequency.linearRampToValueAtTime(2200, this.ctx.currentTime + 0.25);
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.12, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.28);
+        noise.connect(filter).connect(gain).connect(this.ctx.destination);
+        noise.start();
+      }
+      playStamp() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(140, this.ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(48, this.ctx.currentTime + 0.14);
+        gain.gain.setValueAtTime(0.22, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.16);
+        osc.connect(gain).connect(this.ctx.destination);
+        osc.start();
+        osc.stop(this.ctx.currentTime + 0.17);
+      }
+    }
+    const audio = new TactileAudio();
+
+    // =========================================================================
+    // 3. STATE MANAGEMENT
+    // =========================================================================
+    const state = {
+      currentIndex: 0,
+      isTransitioning: false,
+      isDemoPlaying: false,
+      reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+      highContrast: false,
+      lessonProgress: LESSONS.map(() => ({
+        selectedOption: null,
+        flapOpen: false,
+        triggered: new Set(),
+        completed: false
+      }))
+    };
+
+    if (state.reducedMotion) {
+      document.body.classList.add('reduced-motion');
+      document.getElementById('btn-motion').classList.add('active');
+    }
+
+    // =========================================================================
+    // 4. THREE.JS SCENE, RENDERERS, LIGHTING & POST-PROCESSING
+    // =========================================================================
+    const viewport = document.getElementById('viewport');
+    const webglLayer = document.getElementById('webgl-layer');
+    const css3dLayer = document.getElementById('css3d-layer');
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xD3C8B6);
+    scene.fog = new THREE.Fog(0xD3C8B6, 14, 28);
+
+    const DEFAULT_CAM_POS = new THREE.Vector3(0.0, 7.2, 5.1); // ~55 deg pitch framing full book + ribbon + pen
+    const DEFAULT_TARGET = new THREE.Vector3(0.0, 0.2, 0.2);
+
+    const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 50);
+    camera.position.copy(DEFAULT_CAM_POS);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+    webglLayer.appendChild(renderer.domElement);
+
+    const cssRenderer = new CSS3DRenderer();
+    cssRenderer.setSize(window.innerWidth, window.innerHeight);
+    css3dLayer.appendChild(cssRenderer.domElement);
+
+    // Subtle Paper Grain + Warm Vignette ShaderPass
+    const PaperGrainShader = {
+      uniforms: {
+        tDiffuse: { value: null },
+        uAmount: { value: 0.028 }
+      },
+      vertexShader: `
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform sampler2D tDiffuse;
+        uniform float uAmount;
+        varying vec2 vUv;
+        float rand(vec2 co) {
+          return fract(sin(dot(co.xy ,vec2(12.9898,78.233))) * 43758.5453);
+        }
+        void main() {
+          vec4 col = texture2D(tDiffuse, vUv);
+          float grain = (rand(vUv * 512.0) - 0.5) * uAmount;
+          float dist = distance(vUv, vec2(0.5));
+          float vig = smoothstep(0.85, 0.35, dist) * 0.08 + 0.92;
+          gl_FragColor = vec4((col.rgb + grain) * vig, col.a);
+        }
+      `
+    };
+
+    const composer = new EffectComposer(renderer);
+    composer.addPass(new RenderPass(scene, camera));
+    const grainPass = new ShaderPass(PaperGrainShader);
+    composer.addPass(grainPass);
+
+    // OrbitControls attached to #viewport so dragging anywhere works!
+    const controls = new OrbitControls(camera, viewport);
+    controls.target.copy(DEFAULT_TARGET);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.minDistance = 3.2;
+    controls.maxDistance = 13.5;
+    controls.minPolarAngle = 0.12;
+    controls.maxPolarAngle = Math.PI * 0.44; // Never clip below the desk
+    controls.screenSpacePanning = false;
+
+    // Clamp pan target to desk bounds
+    controls.addEventListener('change', () => {
+      controls.target.x = THREE.MathUtils.clamp(controls.target.x, -3.5, 3.5);
+      controls.target.y = THREE.MathUtils.clamp(controls.target.y, 0.0, 2.0);
+      controls.target.z = THREE.MathUtils.clamp(controls.target.z, -2.5, 2.5);
+    });
+
+    // Lighting: Warm Studio + Soft Window Blinds Sunlight
+    const hemiLight = new THREE.HemisphereLight(0xFFFDF8, 0xB5A58E, 1.45);
+    scene.add(hemiLight);
+
+    const sunLight = new THREE.DirectionalLight(0xFFF1D6, 0.95);
+    sunLight.position.set(-5.5, 8.5, 3.5);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.width = 2048;
+    sunLight.shadow.mapSize.height = 2048;
+    sunLight.shadow.camera.near = 1;
+    sunLight.shadow.camera.far = 22;
+    sunLight.shadow.camera.left = -7;
+    sunLight.shadow.camera.right = 7;
+    sunLight.shadow.camera.top = 7;
+    sunLight.shadow.camera.bottom = -7;
+    sunLight.shadow.bias = -0.0005;
+    scene.add(sunLight);
+
+    const fillLight = new THREE.DirectionalLight(0xDCE8F7, 0.45);
+    fillLight.position.set(5, 4, -3);
+    scene.add(fillLight);
+
+    // Subtle Window Blinds Gobo Slats (grazing upper-left desk & book corner)
+    const blindsGroup = new THREE.Group();
+    const slatGeo = new THREE.BoxGeometry(0.14, 0.04, 14);
+    const slatMat = new THREE.MeshBasicMaterial({ color: 0x000000 });
+    for (let i = -8; i <= -2; i++) {
+      const slat = new THREE.Mesh(slatGeo, slatMat);
+      slat.position.set(-2.6 + i * 0.65, 6.2, -1.5);
+      slat.rotation.z = 0.35;
+      slat.castShadow = true;
+      slat.material.colorWrite = false;
+      slat.material.depthWrite = false;
+      blindsGroup.add(slat);
+    }
+    scene.add(blindsGroup);
+
+    // =========================================================================
+    // 5. DESK & PHYSICAL HARDBACK BOOK GEOMETRY
+    // =========================================================================
+    function createDeskTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 512;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#CFC3AE';
+      ctx.fillRect(0, 0, 512, 512);
+      for (let i = 0; i < 1800; i++) {
+        ctx.fillStyle = i % 2 === 0 ? 'rgba(90,72,48,0.035)' : 'rgba(255,250,240,0.035)';
+        ctx.fillRect(Math.random() * 512, Math.random() * 512, 18 + Math.random() * 48, 1.5);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(4, 4);
+      return tex;
+    }
+
+    const desk = new THREE.Mesh(
+      new THREE.PlaneGeometry(36, 36),
+      new THREE.MeshStandardMaterial({
+        map: createDeskTexture(),
+        roughness: 0.92,
+        metalness: 0.02
+      })
+    );
+    desk.rotation.x = -Math.PI / 2;
+    desk.receiveShadow = true;
+    scene.add(desk);
+
+    const bookGroup = new THREE.Group();
+    scene.add(bookGroup);
+
+    const PAGE_W = 3.74;
+    const PAGE_H = 4.92;
+    const PAGE_Y = 0.24;
+
+    // Yellow/Ochre Cloth Hardcover Binding
+    const coverMat = new THREE.MeshStandardMaterial({
+      color: 0xD49B35,
+      roughness: 0.85,
+      metalness: 0.04
+    });
+
+    const leftBoard = new THREE.Mesh(new THREE.BoxGeometry(PAGE_W + 0.18, 0.08, PAGE_H + 0.24), coverMat);
+    leftBoard.position.set(-(PAGE_W + 0.18) / 2 - 0.02, 0.04, 0);
+    leftBoard.castShadow = true;
+    leftBoard.receiveShadow = true;
+    bookGroup.add(leftBoard);
+
+    const rightBoard = new THREE.Mesh(new THREE.BoxGeometry(PAGE_W + 0.18, 0.08, PAGE_H + 0.24), coverMat);
+    rightBoard.position.set((PAGE_W + 0.18) / 2 + 0.02, 0.04, 0);
+    rightBoard.castShadow = true;
+    rightBoard.receiveShadow = true;
+    bookGroup.add(rightBoard);
+
+    const spineBoard = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, PAGE_H + 0.24, 16, 1, false, Math.PI * 0.5, Math.PI), coverMat);
+    spineBoard.rotation.x = Math.PI / 2;
+    spineBoard.position.set(0, 0.08, 0);
+    spineBoard.castShadow = true;
+    bookGroup.add(spineBoard);
+
+    // Stacked Page Thickness Blocks with fine sheet lines
+    function createPageEdgeTexture() {
+      const c = document.createElement('canvas');
+      c.width = 64;
+      c.height = 64;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#E8DFCA';
+      ctx.fillRect(0, 0, 64, 64);
+      ctx.fillStyle = 'rgba(90,72,48,0.16)';
+      for (let y = 0; y < 64; y += 4) {
+        ctx.fillRect(0, y, 64, 1);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(1, 3);
+      return tex;
+    }
+    const pageEdgeMat = new THREE.MeshStandardMaterial({
+      map: createPageEdgeTexture(),
+      roughness: 0.9
+    });
+    const leftStack = new THREE.Mesh(new THREE.BoxGeometry(PAGE_W, 0.16, PAGE_H), pageEdgeMat);
+    leftStack.position.set(-PAGE_W / 2 - 0.02, 0.15, 0);
+    leftStack.castShadow = true;
+    leftStack.receiveShadow = true;
+    bookGroup.add(leftStack);
+
+    const rightStack = new THREE.Mesh(new THREE.BoxGeometry(PAGE_W, 0.16, PAGE_H), pageEdgeMat);
+    rightStack.position.set(PAGE_W / 2 + 0.02, 0.15, 0);
+    rightStack.castShadow = true;
+    rightStack.receiveShadow = true;
+    bookGroup.add(rightStack);
+
+    // Brass & Ink Fountain Pen resting on the desk beside the book
+    const penGroup = new THREE.Group();
+    const penBody = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.055, 0.05, 1.9, 14),
+      new THREE.MeshStandardMaterial({ color: 0x1E242B, roughness: 0.35, metalness: 0.25 })
+    );
+    penBody.rotation.z = Math.PI / 2;
+    penBody.castShadow = true;
+    const penBand = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.058, 0.058, 0.12, 14),
+      new THREE.MeshStandardMaterial({ color: 0xD49B35, roughness: 0.3, metalness: 0.75 })
+    );
+    penBand.rotation.z = Math.PI / 2;
+    penBand.position.x = 0.35;
+    const penNib = new THREE.Mesh(
+      new THREE.ConeGeometry(0.048, 0.28, 12),
+      new THREE.MeshStandardMaterial({ color: 0xD49B35, roughness: 0.25, metalness: 0.85 })
+    );
+    penNib.rotation.z = -Math.PI / 2;
+    penNib.position.x = 1.08;
+    penNib.castShadow = true;
+    penGroup.add(penBody, penBand, penNib);
+    penGroup.position.set(4.55, 0.055, 1.15);
+    penGroup.rotation.y = 0.28;
+    scene.add(penGroup);
+
+    // Curved Top Pages (subtle arch near spine)
+    function createCurvedPageGeo(side) {
+      const geo = new THREE.PlaneGeometry(PAGE_W, PAGE_H, 22, 1);
+      geo.rotateX(-Math.PI / 2);
+      const pos = geo.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        const localX = pos.getX(i);
+        const distFromSpine = side === 'left' ? PAGE_W / 2 - localX : PAGE_W / 2 + localX;
+        const arch = Math.sin(Math.min(distFromSpine / 1.4, 1) * Math.PI * 0.5) * 0.075 - 0.055 * Math.exp(-distFromSpine * 2.4);
+        pos.setY(i, arch);
+      }
+      geo.computeVertexNormals();
+      return geo;
+    }
+
+    const leftPageMesh = new THREE.Mesh(
+      createCurvedPageGeo('left'),
+      new THREE.MeshStandardMaterial({ color: 0xFAF6EE, roughness: 0.95 })
+    );
+    leftPageMesh.position.set(-PAGE_W / 2 - 0.02, PAGE_Y, 0);
+    leftPageMesh.receiveShadow = true;
+    bookGroup.add(leftPageMesh);
+
+    // Right Page Dynamic CanvasTexture (for hand-drawn ink axes, leader lines, captions)
+    const rightPageCanvas = document.createElement('canvas');
+    rightPageCanvas.width = 1024;
+    rightPageCanvas.height = 1344;
+    const rightPageCtx = rightPageCanvas.getContext('2d');
+    const rightPageTex = new THREE.CanvasTexture(rightPageCanvas);
+    rightPageTex.anisotropy = 8;
+
+    const rightPageMesh = new THREE.Mesh(
+      createCurvedPageGeo('right'),
+      new THREE.MeshStandardMaterial({ map: rightPageTex, roughness: 0.95 })
+    );
+    rightPageMesh.position.set(PAGE_W / 2 + 0.02, PAGE_Y, 0);
+    rightPageMesh.receiveShadow = true;
+    bookGroup.add(rightPageMesh);
+
+    // Blue Fabric Bookmark Ribbon hanging from bottom spine
+    const ribbonCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, 0.14, PAGE_H / 2 - 0.2),
+      new THREE.Vector3(0.02, 0.09, PAGE_H / 2 + 0.25),
+      new THREE.Vector3(0.14, 0.02, PAGE_H / 2 + 0.65),
+      new THREE.Vector3(0.26, 0.015, PAGE_H / 2 + 1.08)
+    ]);
+    const ribbonGeo = new THREE.TubeGeometry(ribbonCurve, 24, 0.045, 4, false);
+    ribbonGeo.scale(1.6, 0.22, 1.0);
+    const ribbonMesh = new THREE.Mesh(
+      ribbonGeo,
+      new THREE.MeshStandardMaterial({ color: 0x2B5B8C, roughness: 0.85 })
+    );
+    ribbonMesh.castShadow = true;
+    bookGroup.add(ribbonMesh);
+
+    // Turning Page Mesh for 3D Page-Flip Transitions
+    const flipPagePivot = new THREE.Group();
+    flipPagePivot.position.set(0, PAGE_Y + 0.02, 0);
+    bookGroup.add(flipPagePivot);
+    const flipPageMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(PAGE_W, PAGE_H, 16, 1),
+      new THREE.MeshStandardMaterial({ color: 0xFAF6EE, side: THREE.DoubleSide, roughness: 0.9 })
+    );
+    flipPageMesh.rotation.x = -Math.PI / 2;
+    flipPageMesh.position.x = PAGE_W / 2;
+    flipPageMesh.visible = false;
+    flipPageMesh.castShadow = true;
+    flipPagePivot.add(flipPageMesh);
+
+    // =========================================================================
+    // 6. LEFT PAGE CSS3D DOM SETUP
+    // =========================================================================
+    const pageDom = document.createElement('div');
+    pageDom.className = 'book-page-dom';
+    const cssObject = new CSS3DObject(pageDom);
+    cssObject.position.set(-PAGE_W / 2 - 0.02, PAGE_Y + 0.035, 0);
+    cssObject.rotation.x = -Math.PI / 2;
+    cssObject.scale.set(0.00515, 0.00515, 0.00515);
+    bookGroup.add(cssObject);
+
+    function renderLeftPage(idx) {
+      const lesson = LESSONS[idx];
+      const prog = state.lessonProgress[idx];
+      const isUnlocked = prog.selectedOption !== null;
+      const totalItems = lesson.interactiveIds.length;
+      const doneCount = prog.triggered.size;
+
+      pageDom.innerHTML = `
+        <div>
+          <div class="page-header">
+            <span class="chapter-tag">${lesson.number} · الاقتصاد الجزئي</span>
+            <span class="french-sub">${lesson.frenchTitle}</span>
+          </div>
+          <h1 class="lesson-title">${lesson.title}</h1>
+          <p class="core-concept">${lesson.coreConcept}</p>
+          <div class="formula-box">
+            <span class="formula-label">${lesson.formulaLabel}</span>
+            ${lesson.formula}
+          </div>
+          <div class="vocab-section">
+            <div class="section-kicker">المصطلحات الأساسية</div>
+            <div class="vocab-grid">
+              ${lesson.vocab.map(v => `<div class="vocab-item"><strong>${v.term}:</strong> ${v.def}</div>`).join('')}
+            </div>
+          </div>
+          <div class="predict-box">
+            <div class="section-kicker">توقّع النتيجة قبل التجربة</div>
+            <div class="predict-q">${lesson.quiz.question}</div>
+            <div class="quiz-options">
+              ${lesson.quiz.options.map(opt => {
+                let cls = 'quiz-option';
+                if (prog.selectedOption === opt.id) {
+                  cls += opt.id === lesson.quiz.correct ? ' selected-correct' : ' selected-wrong';
+                } else if (prog.selectedOption && opt.id === lesson.quiz.correct) {
+                  cls += ' selected-correct';
+                }
+                return `<button class="${cls}" data-opt="${opt.id}">${opt.text}</button>`;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+        <div class="bottom-row">
+          <div class="flap-wrapper">
+            <div class="flap-underneath">
+              <span class="why-badge">لماذا؟ · التفسير الاقتصادي</span>
+              <div>${lesson.why}</div>
+            </div>
+            <div class="flap-cover ${isUnlocked ? '' : 'locked'} ${prog.flapOpen ? 'open' : ''}" id="flap-cover">
+              <div>
+                <div class="flap-title">ارفع الغلاف ("لماذا؟")</div>
+                <div class="flap-sub">${isUnlocked ? 'مفتوح · انقر لطيّ الورقة وكشف التفسير' : 'اختر إجابة أعلاه لفتح الغلاف'}</div>
+              </div>
+              <div class="flap-tab">${isUnlocked ? 'افتح ▲' : 'مقفل'}</div>
+            </div>
+          </div>
+          <div class="stamp-slot">
+            <div class="stamp-hint">المجسمات<br/>${doneCount} / ${totalItems}<br/>مختبرة</div>
+            <div class="stamp-ink ${prog.completed ? 'stamped' : ''}">
+              <span>تم الإتقان</span>
+              <span>الفصل ٤</span>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Bind Quiz & Flap events with drag-guard
+      pageDom.querySelectorAll('.quiz-option').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          if (pointerDragDist > 6) return;
+          e.stopPropagation();
+          const optId = btn.getAttribute('data-opt');
+          prog.selectedOption = optId;
+          audio.playClick(optId === lesson.quiz.correct ? 660 : 340);
+          renderLeftPage(idx);
+        });
+      });
+
+      const flap = pageDom.querySelector('#flap-cover');
+      if (flap) {
+        flap.addEventListener('click', (e) => {
+          if (pointerDragDist > 6) return;
+          e.stopPropagation();
+          if (!prog.selectedOption) {
+            audio.playClick(220);
+            return;
+          }
+          prog.flapOpen = !prog.flapOpen;
+          audio.playPageFlip();
+          flap.classList.toggle('open', prog.flapOpen);
+        });
+      }
+    }
+
+    // =========================================================================
+    // 7. RIGHT PAGE PRINTED INK DIAGRAMS + 3D POP-UP MODELS
+    // =========================================================================
+    function drawRightPageInk(idx) {
+      const lesson = LESSONS[idx];
+      const ctx = rightPageCtx;
+      const w = rightPageCanvas.width;
+      const h = rightPageCanvas.height;
+
+      ctx.fillStyle = '#FAF6EE';
+      ctx.fillRect(0, 0, w, h);
+
+      // Subtle paper grain
+      ctx.fillStyle = 'rgba(26, 25, 23, 0.025)';
+      for (let i = 0; i < 1600; i++) {
+        ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2);
+      }
+
+      // Editorial border
+      ctx.strokeStyle = '#1A1917';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(48, 48, w - 96, h - 96);
+
+      ctx.direction = 'rtl';
+      ctx.textAlign = 'right';
+
+      ctx.fillStyle = '#1A1917';
+      ctx.font = '700 28px "Cairo", sans-serif';
+      ctx.fillText(lesson.printedLabels.header, w - 76, 102);
+
+      ctx.fillStyle = '#5A554C';
+      ctx.font = '600 21px "Cairo", sans-serif';
+      ctx.fillText(lesson.printedLabels.sub, w - 76, 140);
+
+      // Blueprint grid & hand-drawn ink axes on page surface
+      ctx.strokeStyle = 'rgba(43, 91, 140, 0.16)';
+      ctx.lineWidth = 1.5;
+      for (let gx = 100; gx < w - 100; gx += 64) {
+        ctx.beginPath();
+        ctx.moveTo(gx, 180);
+        ctx.lineTo(gx, h - 140);
+        ctx.stroke();
+      }
+      for (let gy = 180; gy < h - 140; gy += 64) {
+        ctx.beginPath();
+        ctx.moveTo(100, gy);
+        ctx.lineTo(w - 100, gy);
+        ctx.stroke();
+      }
+
+      // Dashed leader lines & registration marks
+      ctx.setLineDash([8, 8]);
+      ctx.strokeStyle = 'rgba(26, 25, 23, 0.45)';
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(110, 210, w - 220, h - 380);
+      ctx.setLineDash([]);
+
+      // Footer caption
+      ctx.fillStyle = '#1A1917';
+      ctx.font = '600 20px "Cairo", sans-serif';
+      ctx.fillText(lesson.printedLabels.footer, w - 76, h - 76);
+
+      rightPageTex.needsUpdate = true;
+    }
+
+    function createInkLabel(text, x, y, z, accent = '#1A1917') {
+      const c = document.createElement('canvas');
+      c.width = 360;
+      c.height = 92;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#FAF6EE';
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.strokeStyle = '#1A1917';
+      ctx.lineWidth = 5;
+      ctx.strokeRect(3, 3, c.width - 6, c.height - 6);
+      ctx.fillStyle = accent;
+      ctx.font = '700 30px "Cairo", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.direction = 'rtl';
+      ctx.fillText(text, c.width / 2, c.height / 2 + 2);
+
+      const tex = new THREE.CanvasTexture(c);
+      const mat = new THREE.SpriteMaterial({ map: tex, transparent: true });
+      const sprite = new THREE.Sprite(mat);
+      sprite.position.set(x, y, z);
+      sprite.scale.set(0.85, 0.22, 1);
+      return sprite;
+    }
+
+    // Pop-up Stage Group on the Right Page
+    const popupStage = new THREE.Group();
+    popupStage.position.set(PAGE_W / 2 + 0.02, PAGE_Y + 0.03, 0);
+    bookGroup.add(popupStage);
+
+    const interactiveObjects = [];
+    const activeAnimators = [];
+
+    function createInkMesh(geo, colorHex = 0xF7F3E8, edgeAngle = 20) {
+      const mat = new THREE.MeshStandardMaterial({
+        color: colorHex,
+        roughness: 0.88,
+        metalness: 0.02
+      });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+
+      const edges = new THREE.EdgesGeometry(geo, edgeAngle);
+      const line = new THREE.LineSegments(
+        edges,
+        new THREE.LineBasicMaterial({ color: 0x181715, linewidth: 1.5 })
+      );
+      mesh.add(line);
+      return mesh;
+    }
+
+    function registerInteractive(mesh, id, onTrigger) {
+      mesh.userData.interactiveId = id;
+      mesh.userData.onTrigger = onTrigger;
+      mesh.traverse(child => {
+        child.userData.interactiveId = id;
+        child.userData.onTrigger = onTrigger;
+      });
+      interactiveObjects.push(mesh);
+    }
+
+    function markTriggered(id) {
+      const idx = state.currentIndex;
+      const prog = state.lessonProgress[idx];
+      const lesson = LESSONS[idx];
+      if (!prog.triggered.has(id)) {
+        prog.triggered.add(id);
+        if (prog.triggered.size >= lesson.interactiveIds.length && !prog.completed) {
+          prog.completed = true;
+          audio.playStamp();
+        }
+        renderLeftPage(idx);
+      }
+    }
+
+    // Floating Particle Burst helper
+    function spawnInkParticles(origin, colorHex = 0xC88A2B) {
+      const count = 18;
+      const group = new THREE.Group();
+      group.position.copy(origin);
+      popupStage.add(group);
+      const geo = new THREE.SphereGeometry(0.035, 8, 8);
+      const mat = new THREE.MeshBasicMaterial({ color: colorHex });
+      for (let i = 0; i < count; i++) {
+        const p = new THREE.Mesh(geo, mat);
+        group.add(p);
+        const angle = (i / count) * Math.PI * 2;
+        const r = 0.25 + Math.random() * 0.4;
+        gsap.to(p.position, {
+          x: Math.cos(angle) * r,
+          y: 0.4 + Math.random() * 0.55,
+          z: Math.sin(angle) * r,
+          duration: 0.75,
+          ease: 'power2.out'
+        });
+        gsap.to(p.scale, {
+          x: 0.01, y: 0.01, z: 0.01,
+          duration: 0.75,
+          onComplete: () => { if (i === 0) popupStage.remove(group); }
+        });
+      }
+    }
+
+    // Build 3D Pop-Up Scenes for each of the 6 lessons
+    function buildPopupScene(idx) {
+      while (popupStage.children.length > 0) {
+        popupStage.remove(popupStage.children[0]);
+      }
+      interactiveObjects.length = 0;
+      activeAnimators.length = 0;
+
+      if (idx === 0) {
+        // Spread 1: 3 Engel Income-Response Glass Vessels
+        const configs = [
+          { id: 'tower-necessity', x: -0.95, z: 0.32, h: 0.95, fill: 0.55, color: 0x2B5B8C, label: 'سلعة ضرورية +25%' },
+          { id: 'tower-luxury', x: 0.0, z: 0.08, h: 1.28, fill: 0.92, color: 0xC88A2B, label: 'سلعة كمالية +100%' },
+          { id: 'tower-giffen', x: 0.95, z: 0.35, h: 0.85, fill: 0.22, color: 0xB8422E, label: 'دنيا / جيفن -30%' }
+        ];
+        configs.forEach(cfg => {
+          const holder = new THREE.Group();
+          holder.position.set(cfg.x, 0, cfg.z);
+
+          const base = createInkMesh(new THREE.BoxGeometry(0.68, 0.12, 0.68), 0xEFE8D8);
+          base.position.y = 0.06;
+          holder.add(base);
+
+          const shell = createInkMesh(new THREE.CylinderGeometry(0.24, 0.24, cfg.h, 16), 0xFAF6EE);
+          shell.position.y = 0.12 + cfg.h / 2;
+          shell.material.transparent = true;
+          shell.material.opacity = 0.42;
+          holder.add(shell);
+
+          const liquid = createInkMesh(new THREE.CylinderGeometry(0.20, 0.20, cfg.h * 0.35, 16), cfg.color);
+          liquid.position.y = 0.12 + (cfg.h * 0.35) / 2;
+          holder.add(liquid);
+
+          holder.add(createInkLabel(cfg.label, 0, cfg.h + 0.34, 0));
+
+          let active = false;
+          registerInteractive(holder, cfg.id, () => {
+            active = !active;
+            const targetScale = active ? (cfg.fill / 0.35) : 1.0;
+            gsap.to(liquid.scale, { y: targetScale, duration: 0.65, ease: 'elastic.out(1, 0.6)' });
+            gsap.to(liquid.position, { y: 0.12 + (cfg.h * 0.35 * targetScale) / 2, duration: 0.65, ease: 'elastic.out(1, 0.6)' });
+            spawnInkParticles(new THREE.Vector3(cfg.x, 0.8, cfg.z), cfg.color);
+          });
+          popupStage.add(holder);
+        });
+      } else if (idx === 1) {
+        // Spread 2: Substitutes Seesaw, Complements Linked Pistons, Neutral Pedestal
+        const subGroup = new THREE.Group();
+        subGroup.position.set(-0.65, 0, -0.55);
+        const fulcrum = createInkMesh(new THREE.ConeGeometry(0.22, 0.45, 4), 0xE7DEC8);
+        fulcrum.position.y = 0.225;
+        subGroup.add(fulcrum);
+        const beam = createInkMesh(new THREE.BoxGeometry(1.5, 0.08, 0.28), 0xC88A2B);
+        beam.position.y = 0.48;
+        subGroup.add(beam);
+        const panL = createInkMesh(new THREE.BoxGeometry(0.32, 0.24, 0.24), 0xFAF6EE);
+        panL.position.set(-0.62, 0.16, 0);
+        beam.add(panL);
+        const panR = createInkMesh(new THREE.BoxGeometry(0.32, 0.24, 0.24), 0x2B5B8C);
+        panR.position.set(0.62, 0.16, 0);
+        beam.add(panR);
+        subGroup.add(createInkLabel('سلع استبدالية', 0, 0.95, 0));
+        let subFlip = false;
+        registerInteractive(subGroup, 'rig-substitutes', () => {
+          subFlip = !subFlip;
+          gsap.to(beam.rotation, { z: subFlip ? 0.28 : -0.28, duration: 0.6, ease: 'back.out(1.7)' });
+          spawnInkParticles(new THREE.Vector3(-0.65, 0.7, -0.55), 0xC88A2B);
+        });
+        popupStage.add(subGroup);
+
+        const compGroup = new THREE.Group();
+        compGroup.position.set(0.65, 0, 0.15);
+        const p1 = createInkMesh(new THREE.BoxGeometry(0.42, 0.7, 0.36), 0x2B5B8C);
+        p1.position.set(-0.35, 0.35, 0);
+        const p2 = createInkMesh(new THREE.BoxGeometry(0.42, 0.7, 0.36), 0x2E6F56);
+        p2.position.set(0.35, 0.35, 0);
+        const bridge = createInkMesh(new THREE.BoxGeometry(0.9, 0.08, 0.14), 0xFAF6EE);
+        bridge.position.set(0, 0.74, 0);
+        compGroup.add(p1, p2, bridge);
+        compGroup.add(createInkLabel('سلع متكاملة', 0, 1.15, 0));
+        let compUp = false;
+        registerInteractive(compGroup, 'rig-complements', () => {
+          compUp = !compUp;
+          const dy = compUp ? 0.45 : 0;
+          gsap.to([p1.position, p2.position], { y: 0.35 + dy, duration: 0.55, ease: 'power2.out' });
+          gsap.to(bridge.position, { y: 0.74 + dy, duration: 0.55, ease: 'power2.out' });
+          spawnInkParticles(new THREE.Vector3(0.65, 0.8, 0.15), 0x2E6F56);
+        });
+        popupStage.add(compGroup);
+
+        const neutGroup = createInkMesh(new THREE.CylinderGeometry(0.32, 0.38, 0.55, 8), 0xE7DEC8);
+        neutGroup.position.set(-0.1, 0.275, 1.05);
+        neutGroup.add(createInkLabel('سلع محايدة', 0, 0.52, 0));
+        registerInteractive(neutGroup, 'rig-neutral', () => {
+          gsap.to(neutGroup.rotation, { y: neutGroup.rotation.y + Math.PI * 0.5, duration: 0.5 });
+          spawnInkParticles(new THREE.Vector3(-0.1, 0.6, 1.05), 0x5A554C);
+        });
+        popupStage.add(neutGroup);
+      } else if (idx === 2) {
+        // Spread 3: 3D Linear Demand Wall, Geometric Projection Triangle & Arc Bridge
+        const axisY = createInkMesh(new THREE.BoxGeometry(0.08, 1.8, 0.08), 0x1A1917);
+        axisY.position.set(-1.1, 0.9, -0.4);
+        const axisX = createInkMesh(new THREE.BoxGeometry(2.3, 0.08, 0.08), 0x1A1917);
+        axisX.position.set(0.0, 0.04, -0.4);
+        popupStage.add(axisY, axisX);
+
+        const demandWall = createInkMesh(new THREE.BoxGeometry(2.1, 0.12, 0.35), 0xFAF6EE);
+        demandWall.position.set(-0.05, 0.85, -0.4);
+        demandWall.rotation.z = -0.62;
+        popupStage.add(demandWall);
+
+        const arcBridge = createInkMesh(new THREE.TorusGeometry(0.45, 0.06, 8, 24, Math.PI), 0xC88A2B);
+        arcBridge.position.set(-0.15, 0.92, -0.15);
+        arcBridge.rotation.z = -0.62;
+        arcBridge.add(createInkLabel('المرونة القوسية (-3)', 0, 0.65, 0));
+        registerInteractive(arcBridge, 'curve-arc', () => {
+          gsap.fromTo(arcBridge.scale, { x: 0.7, y: 0.7, z: 0.7 }, { x: 1.15, y: 1.15, z: 1.15, duration: 0.5, yoyo: true, repeat: 1 });
+          spawnInkParticles(new THREE.Vector3(-0.15, 1.0, -0.15), 0xC88A2B);
+        });
+        popupStage.add(arcBridge);
+
+        const tri = createInkMesh(new THREE.ConeGeometry(0.48, 0.85, 3), 0x2B5B8C);
+        tri.position.set(0.15, 0.45, 0.55);
+        tri.add(createInkLabel('الإسقاط الهندسي', 0, 0.68, 0));
+        registerInteractive(tri, 'curve-tangent', () => {
+          gsap.to(tri.rotation, { y: tri.rotation.y + Math.PI * 2 / 3, duration: 0.6, ease: 'back.out(1.4)' });
+          spawnInkParticles(new THREE.Vector3(0.15, 0.8, 0.55), 0x2B5B8C);
+        });
+        popupStage.add(tri);
+
+        const ptD = createInkMesh(new THREE.OctahedronGeometry(0.22, 0), 0x2E6F56);
+        ptD.position.set(-0.55, 0.55, 0.55);
+        ptD.add(createInkLabel('المشتقة عند D', 0, 0.45, 0));
+        registerInteractive(ptD, 'curve-point', () => {
+          gsap.to(ptD.position, { y: 0.95, duration: 0.4, yoyo: true, repeat: 1, ease: 'power2.out' });
+          spawnInkParticles(new THREE.Vector3(-0.55, 0.7, 0.55), 0x2E6F56);
+        });
+        popupStage.add(ptD);
+      } else if (idx === 3) {
+        // Spread 4: 5-Regime Slope Dial + Parabolic Total Expenditure Arch + Peak Bead
+        const dialBase = createInkMesh(new THREE.CylinderGeometry(0.55, 0.6, 0.14, 24), 0xE7DEC8);
+        dialBase.position.set(-0.55, 0.07, -0.45);
+        const dialArm = createInkMesh(new THREE.BoxGeometry(1.1, 0.1, 0.18), 0x2B5B8C);
+        dialArm.position.set(-0.55, 0.55, -0.45);
+        dialArm.rotation.z = -0.78;
+        dialBase.add(createInkLabel('حالات المرونة الخمس', 0, 0.95, 0));
+        popupStage.add(dialBase, dialArm);
+
+        let regimeStep = 0;
+        const angles = [-Math.PI / 2, -0.45, -0.78, -1.18, 0];
+        registerInteractive(dialArm, 'regime-dial', () => {
+          regimeStep = (regimeStep + 1) % angles.length;
+          gsap.to(dialArm.rotation, { z: angles[regimeStep], duration: 0.55, ease: 'back.out(1.5)' });
+          spawnInkParticles(new THREE.Vector3(-0.55, 0.65, -0.45), 0x2B5B8C);
+        });
+
+        const arch = createInkMesh(new THREE.TorusGeometry(0.75, 0.08, 10, 28, Math.PI), 0xC88A2B);
+        arch.position.set(0.35, 0.15, 0.55);
+        arch.add(createInkLabel('قوس الإنفاق الكلي', 0, 1.05, 0));
+        registerInteractive(arch, 'expenditure-arch', () => {
+          gsap.fromTo(arch.scale, { y: 0.5 }, { y: 1.15, duration: 0.6, ease: 'elastic.out(1, 0.6)' });
+          spawnInkParticles(new THREE.Vector3(0.35, 0.9, 0.55), 0xC88A2B);
+        });
+        popupStage.add(arch);
+
+        const bead = createInkMesh(new THREE.SphereGeometry(0.18, 16, 16), 0xB8422E);
+        bead.position.set(0.35, 0.92, 0.55);
+        bead.add(createInkLabel('الذروة F (1600)', 0, 0.42, 0, '#B8422E'));
+        registerInteractive(bead, 'peak-bead', () => {
+          gsap.to(bead.position, { y: 1.25, duration: 0.35, yoyo: true, repeat: 1, ease: 'power2.out' });
+          spawnInkParticles(new THREE.Vector3(0.35, 1.05, 0.55), 0xB8422E);
+        });
+        popupStage.add(bead);
+      } else if (idx === 4) {
+        // Spread 5: Dynamic Income Staircase + Tea/Coffee/Sugar Flow Pipes
+        const stairGroup = new THREE.Group();
+        stairGroup.position.set(-0.75, 0, -0.2);
+        const steps = [
+          { y: 0.35, color: 0x2E6F56 },
+          { y: 0.7, color: 0xC88A2B },
+          { y: 0.45, color: 0xB8422E }
+        ];
+        steps.forEach((s, i) => {
+          const bar = createInkMesh(new THREE.BoxGeometry(0.32, s.y, 0.32), s.color);
+          bar.position.set((i - 1) * 0.4, s.y / 2, 0);
+          stairGroup.add(bar);
+        });
+        stairGroup.add(createInkLabel('تطور مرونة الدخل', 0, 1.0, 0));
+        registerInteractive(stairGroup, 'income-staircase', () => {
+          stairGroup.children.forEach((b, i) => {
+            if (b.isMesh) {
+              gsap.fromTo(b.scale, { y: 0.2 }, { y: 1.15, duration: 0.55, delay: i * 0.08, ease: 'elastic.out(1, 0.6)' });
+            }
+          });
+          spawnInkParticles(new THREE.Vector3(-0.75, 0.85, -0.2), 0x2E6F56);
+        });
+        popupStage.add(stairGroup);
+
+        const coffee = createInkMesh(new THREE.CylinderGeometry(0.24, 0.2, 0.65, 14), 0xC88A2B);
+        coffee.position.set(0.65, 0.325, -0.45);
+        coffee.add(createInkLabel('القهوة (+0.5)', 0, 0.55, 0));
+        registerInteractive(coffee, 'pipe-coffee', () => {
+          gsap.to(coffee.position, { y: 0.55, duration: 0.35, yoyo: true, repeat: 1 });
+          spawnInkParticles(new THREE.Vector3(0.65, 0.75, -0.45), 0xC88A2B);
+        });
+        popupStage.add(coffee);
+
+        const sugar = createInkMesh(new THREE.BoxGeometry(0.4, 0.4, 0.4), 0xFAF6EE);
+        sugar.position.set(0.65, 0.2, 0.65);
+        sugar.add(createInkLabel('السكر (-0.125)', 0, 0.45, 0));
+        registerInteractive(sugar, 'pipe-sugar', () => {
+          gsap.to(sugar.rotation, { y: sugar.rotation.y + Math.PI / 2, duration: 0.45 });
+          spawnInkParticles(new THREE.Vector3(0.65, 0.55, 0.65), 0xB8422E);
+        });
+        popupStage.add(sugar);
+      } else {
+        // Spread 6: Supply Ramp, Origin Beacon & Output Crates
+        const ramp = createInkMesh(new THREE.BoxGeometry(1.8, 0.12, 0.36), 0x2B5B8C);
+        ramp.position.set(-0.1, 0.75, -0.35);
+        ramp.rotation.z = 0.58;
+        ramp.add(createInkLabel('منحنى العرض (es > 1)', 0, 0.5, 0));
+        let rampMode = 0;
+        const rampAngles = [0.58, 0.785, 0.32, 1.57];
+        registerInteractive(ramp, 'supply-ramp', () => {
+          rampMode = (rampMode + 1) % rampAngles.length;
+          gsap.to(ramp.rotation, { z: rampAngles[rampMode], duration: 0.55, ease: 'back.out(1.4)' });
+          spawnInkParticles(new THREE.Vector3(-0.1, 0.9, -0.35), 0x2B5B8C);
+        });
+        popupStage.add(ramp);
+
+        const origin = createInkMesh(new THREE.OctahedronGeometry(0.24, 0), 0xC88A2B);
+        origin.position.set(-0.85, 0.26, 0.6);
+        origin.add(createInkLabel('المبدأ (es = 1)', 0, 0.48, 0));
+        registerInteractive(origin, 'supply-origin', () => {
+          gsap.to(origin.rotation, { y: origin.rotation.y + Math.PI, duration: 0.6 });
+          spawnInkParticles(new THREE.Vector3(-0.85, 0.5, 0.6), 0xC88A2B);
+        });
+        popupStage.add(origin);
+
+        const crates = new THREE.Group();
+        crates.position.set(0.65, 0, 0.55);
+        for (let i = 0; i < 3; i++) {
+          const c = createInkMesh(new THREE.BoxGeometry(0.34, 0.28, 0.34), i === 2 ? 0x2E6F56 : 0xEFE8D8);
+          c.position.y = 0.14 + i * 0.29;
+          crates.add(c);
+        }
+        crates.add(createInkLabel('صناديق الإنتاج (+16.7%)', 0, 1.15, 0));
+        registerInteractive(crates, 'supply-crates', () => {
+          crates.children.forEach((c, i) => {
+            if (c.isMesh) {
+              gsap.fromTo(c.position, { y: 0.14 + i * 0.29 }, { y: 0.22 + i * 0.38, duration: 0.4, yoyo: true, repeat: 1 });
+            }
+          });
+          spawnInkParticles(new THREE.Vector3(0.65, 0.9, 0.55), 0x2E6F56);
+        });
+        popupStage.add(crates);
+      }
+    }
+
+    function triggerInteractiveById(id) {
+      const target = interactiveObjects.find(obj => obj.userData.interactiveId === id);
+      if (target && target.userData.onTrigger) {
+        audio.playClick(580);
+        target.userData.onTrigger();
+        markTriggered(id);
+      }
+    }
+
+    // =========================================================================
+    // 8. RAYCASTING (CLICK VS DRAG) & DEMO INTERRUPTION
+    // =========================================================================
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let pointerDownPos = { x: 0, y: 0 };
+    let pointerDragDist = 0;
+
+    viewport.addEventListener('pointerdown', (e) => {
+      pointerDownPos = { x: e.clientX, y: e.clientY };
+      pointerDragDist = 0;
+      if (state.isDemoPlaying) {
+        stopDemo();
+      }
+    });
+
+    viewport.addEventListener('pointermove', (e) => {
+      const dx = e.clientX - pointerDownPos.x;
+      const dy = e.clientY - pointerDownPos.y;
+      pointerDragDist = Math.max(pointerDragDist, Math.hypot(dx, dy));
+
+      // Hover cursor feedback on 3D models
+      pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+      pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(interactiveObjects, true);
+      viewport.style.cursor = hits.length > 0 ? 'pointer' : 'grab';
+    });
+
+    viewport.addEventListener('pointerup', (e) => {
+      if (pointerDragDist > 6 || state.isTransitioning) return;
+      // Ignore if click was inside the left CSS3D page
+      if (e.target.closest('.book-page-dom')) return;
+
+      pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+      pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(interactiveObjects, true);
+      if (hits.length > 0) {
+        const hitId = hits[0].object.userData.interactiveId;
+        if (hitId) triggerInteractiveById(hitId);
+      }
+    });
+
+    // =========================================================================
+    // 9. GUIDED CAMERA CHOREOGRAPHY ("WATCH DEMO") & PAGE-TURN TRANSITIONS
+    // =========================================================================
+    let demoTimeline = null;
+    const demoCaptionEl = document.getElementById('demo-caption');
+    const playBtn = document.getElementById('btn-play');
+
+    function startDemo() {
+      if (state.isDemoPlaying || state.isTransitioning) return;
+      state.isDemoPlaying = true;
+      controls.enabled = false;
+      playBtn.classList.add('active');
+      playBtn.textContent = '⏸ إيقاف';
+
+      const steps = LESSONS[state.currentIndex].choreography;
+      demoTimeline = gsap.timeline({
+        onComplete: () => {
+          resetCameraView(() => stopDemo());
+        }
+      });
+
+      steps.forEach((step) => {
+        demoTimeline.add(() => {
+          demoCaptionEl.textContent = step.caption;
+          demoCaptionEl.classList.add('visible');
+          triggerInteractiveById(step.triggerId);
+        });
+        if (state.reducedMotion) {
+          demoTimeline.add(() => {
+            camera.position.set(...step.camPos);
+            controls.target.set(...step.target);
+            controls.update();
+          });
+          demoTimeline.to({}, { duration: 2.2 });
+        } else {
+          demoTimeline.to(camera.position, {
+            x: step.camPos[0], y: step.camPos[1], z: step.camPos[2],
+            duration: step.duration, ease: 'power2.inOut'
+          });
+          demoTimeline.to(controls.target, {
+            x: step.target[0], y: step.target[1], z: step.target[2],
+            duration: step.duration, ease: 'power2.inOut'
+          }, '<');
+          demoTimeline.to({}, { duration: 1.4 });
+        }
+      });
+    }
+
+    function stopDemo() {
+      if (demoTimeline) {
+        demoTimeline.kill();
+        demoTimeline = null;
+      }
+      state.isDemoPlaying = false;
+      controls.enabled = true;
+      playBtn.classList.remove('active');
+      playBtn.textContent = '▶ عرض';
+      demoCaptionEl.classList.remove('visible');
+    }
+
+    function resetCameraView(onDone) {
+      if (state.reducedMotion) {
+        camera.position.copy(DEFAULT_CAM_POS);
+        controls.target.copy(DEFAULT_TARGET);
+        controls.update();
+        if (onDone) onDone();
+        return;
+      }
+      controls.enabled = false;
+      gsap.to(camera.position, {
+        x: DEFAULT_CAM_POS.x, y: DEFAULT_CAM_POS.y, z: DEFAULT_CAM_POS.z,
+        duration: 0.9, ease: 'power3.inOut'
+      });
+      gsap.to(controls.target, {
+        x: DEFAULT_TARGET.x, y: DEFAULT_TARGET.y, z: DEFAULT_TARGET.z,
+        duration: 0.9, ease: 'power3.inOut',
+        onComplete: () => {
+          controls.enabled = true;
+          if (onDone) onDone();
+        }
+      });
+    }
+
+    function goToLesson(newIdx) {
+      if (newIdx < 0 || newIdx >= LESSONS.length || newIdx === state.currentIndex || state.isTransitioning) return;
+      if (state.isDemoPlaying) stopDemo();
+
+      const forward = newIdx > state.currentIndex;
+      state.isTransitioning = true;
+      controls.enabled = false;
+      audio.playPageFlip();
+
+      const finishSwap = () => {
+        state.currentIndex = newIdx;
+        renderLeftPage(newIdx);
+        drawRightPageInk(newIdx);
+        buildPopupScene(newIdx);
+        updateHUD();
+
+        if (state.reducedMotion) {
+          popupStage.scale.y = 1;
+          state.isTransitioning = false;
+          controls.enabled = true;
+        } else {
+          popupStage.scale.y = 0.01;
+          gsap.to(popupStage.scale, {
+            y: 1, duration: 0.7, ease: 'elastic.out(1, 0.72)',
+            onComplete: () => {
+              state.isTransitioning = false;
+              controls.enabled = true;
+            }
+          });
+        }
+      };
+
+      if (state.reducedMotion) {
+        finishSwap();
+        return;
+      }
+
+      // Fold current 3D models down, flip page mesh across spine, pop new models up
+      gsap.to(popupStage.scale, {
+        y: 0.01, duration: 0.25, ease: 'power2.in',
+        onComplete: () => {
+          flipPageMesh.visible = true;
+          flipPagePivot.rotation.z = forward ? 0 : Math.PI;
+          gsap.to(flipPagePivot.rotation, {
+            z: forward ? Math.PI : 0,
+            duration: 0.55,
+            ease: 'power2.inOut',
+            onComplete: () => {
+              flipPageMesh.visible = false;
+              finishSwap();
+            }
+          });
+        }
+      });
+    }
+
+    // =========================================================================
+    // 10. HUD & TABLE OF CONTENTS CONTROLS
+    // =========================================================================
+    const tocDrawer = document.getElementById('toc-drawer');
+    const tocList = document.getElementById('toc-list');
+    const btnPrev = document.getElementById('btn-prev');
+    const btnNext = document.getElementById('btn-next');
+    const hudTitle = document.getElementById('hud-lesson-title');
+
+    function updateHUD() {
+      const lesson = LESSONS[state.currentIndex];
+      hudTitle.textContent = lesson.shortTitle;
+      btnPrev.disabled = state.currentIndex === 0;
+      btnNext.disabled = state.currentIndex === LESSONS.length - 1;
+
+      tocList.innerHTML = LESSONS.map((l, i) => {
+        const done = state.lessonProgress[i].completed ? '✓ تم الإتقان' : `${state.lessonProgress[i].triggered.size}/${l.interactiveIds.length}`;
+        return `
+          <button class="toc-item ${i === state.currentIndex ? 'current' : ''}" data-idx="${i}">
+            <span>${i + 1}. ${l.title}</span>
+            <span class="toc-badge">${done}</span>
+          </button>
+        `;
+      }).join('');
+
+      tocList.querySelectorAll('.toc-item').forEach(btn => {
+        btn.addEventListener('click', () => {
+          tocDrawer.classList.remove('open');
+          goToLesson(Number(btn.getAttribute('data-idx')));
+        });
+      });
+    }
+
+    document.getElementById('btn-toc').addEventListener('click', () => {
+      updateHUD();
+      tocDrawer.classList.toggle('open');
+    });
+    btnPrev.addEventListener('click', () => goToLesson(state.currentIndex - 1));
+    btnNext.addEventListener('click', () => goToLesson(state.currentIndex + 1));
+    playBtn.addEventListener('click', () => state.isDemoPlaying ? stopDemo() : startDemo());
+    document.getElementById('btn-reset').addEventListener('click', () => {
+      if (state.isDemoPlaying) stopDemo();
+      resetCameraView();
+    });
+    document.getElementById('btn-sound').addEventListener('click', (e) => {
+      audio.enabled = !audio.enabled;
+      e.currentTarget.classList.toggle('active', audio.enabled);
+      e.currentTarget.textContent = audio.enabled ? '🔊' : '🔇';
+    });
+    document.getElementById('btn-contrast').addEventListener('click', (e) => {
+      state.highContrast = !state.highContrast;
+      document.body.classList.toggle('high-contrast', state.highContrast);
+      e.currentTarget.classList.toggle('active', state.highContrast);
+    });
+    document.getElementById('btn-motion').addEventListener('click', (e) => {
+      state.reducedMotion = !state.reducedMotion;
+      document.body.classList.toggle('reduced-motion', state.reducedMotion);
+      e.currentTarget.classList.toggle('active', state.reducedMotion);
+      if (state.reducedMotion && state.isDemoPlaying) stopDemo();
+    });
+
+    // =========================================================================
+    // 11. INITIALIZATION & RENDER LOOP
+    // =========================================================================
+    renderLeftPage(0);
+    drawRightPageInk(0);
+    buildPopupScene(0);
+    updateHUD();
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      composer.setSize(window.innerWidth, window.innerHeight);
+      cssRenderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    function animate() {
+      requestAnimationFrame(animate);
+      controls.update();
+      composer.render();
+      cssRenderer.render(scene, camera);
+    }
+    animate();
+  </script>
+</body>
+</html>

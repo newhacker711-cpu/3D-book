@@ -1,0 +1,6 @@
+{
+  "name": "كل جول — كتاب الاقتصاد الجزئي التفاعلي ثلاثي الأبعاد",
+  "description": "كتاب تفاعلي ثلاثي الأبعاد لتعلم الاقتصاد الجزئي: المرونات وأنواع السلع عبر مجسمات تفاعلية واختبارات توقعية.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
